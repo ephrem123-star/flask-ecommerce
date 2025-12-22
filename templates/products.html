@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}products-big four online shoping{% endblock %}
+
+{% block content %}
+<div class="products-container">
+    <h1>Shop Our Products</h1>
+
+    <div class="products-grid">
+        {% for p in products %}
+        <div class="product-card">
+            <img src="{{ p.image }}" alt="{{ p.title }}">
+            <h3>{{ p.title }}</h3>
+            <p>birr {{ p.price }}</p>
+            <a href="{{ url_for('product_page', product_id=p.id) }}" class="btn-primary">
+                View Details
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

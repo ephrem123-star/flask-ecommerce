@@ -1,0 +1,67 @@
+
+{% extends "base.html" %}
+
+{% block title %}big four online shoping{% endblock %}
+
+{% block content %}
+<h2 class="page-title">Checkout</h2>
+
+<div class="checkout-container">
+
+    <!-- Billing Form -->
+    <form action="/place-order" method="POST" class="checkout-form">
+
+        <h3 class="section-title">Billing Details</h3>
+
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <label>Phone Number</label>
+        <input type="text" name="phone" required>
+
+        <label>Address</label>
+        <textarea name="address" required></textarea>
+
+        <h3 class="section-title">Payment Method</h3>
+
+        <label class="radio-line">
+            <input type="radio" name="payment" value="COD" checked>
+            Cash on Delivery
+        </label>
+
+        <label class="radio-line">
+            <input type="radio" name="payment" value="CARD">
+            Card Payment
+        </label>
+
+        <button type="submit" class="btn-primary full-width-btn">Place Order</button>
+    </form>
+
+
+    <!-- Cart Summary -->
+    <div class="checkout-summary">
+        <h3 class="section-title">Your Order</h3>
+
+        {% if cart %}
+            {% for item in cart %}
+                <div class="summary-item">
+
+                    <p>{{ item.product_name}} (x{{ item.quantity }})</p>
+                    <p>birr {{ item.total_price }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No items in cart.</p>
+        {% endif %}
+
+        <hr>
+
+        <h3 class="summary-total">Total: birr{{ grand_total }}</h3>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Admin — Orders{% endblock %}
+
+{% block content %}
+<div class="admin-container">
+
+    <h1>Admin Panel — Orders</h1>
+
+    <div class="table-wrapper">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Payment</th>
+                    <th>Products</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for o in orders %}
+                <tr>
+                    <td>{{ o.id }}</td>
+                    <td>{{ o.full_name }}</td>
+                    <td>{{ o.email }}</td>
+                    <td>{{ o.phone }}</td>
+                    <td>{{ o.address }}</td>
+                    <td>
+                    <span class="badge badge-cod">{{ o.payment_method }}</span>
+                    </td>
+                     <td>
+                   <details>
+                     <summary>View products</summary>
+                   {% autoescape false %}{{ o.products }}{% endautoescape %}
+                   </details>
+                     </td>
+
+                    <td class="price">${{ o.total }}</td>
+                    <td>{{ o.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}

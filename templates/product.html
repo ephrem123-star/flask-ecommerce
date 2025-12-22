@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}big four online shoping{% endblock %}
+
+{% block content %}
+
+  <div class="product-container">
+    <img src="{{ product.image }}" class="product-image">
+
+    <div class="product-info">
+      <h1>{{ product.title }}</h1>
+      <p class="price">birr {{ product.price }}</p>
+      <p>{{ product.description }}</p>
+
+      <button class="btn-primary" onclick="addToCart({{ product.id }})">
+        Add to Cart
+      </button>
+    </div>
+  </div>
+
+  <script>
+    function addToCart(pid) {
+      fetch('/api/add-to-cart', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ product_id: pid })
+      })
+      .then(r => r.json())
+      .then(j => {
+        if (j.success) {
+          alert("Added to cart!");
+        } else if (j.error === "not_logged_in") {
+          alert("Please login first!");
+          window.location = "/login";
+        } else {
+          alert("Error adding to cart.");
+        }
+      });
+    }
+  </script>
+
+{% endblock %}
+
