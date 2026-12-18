@@ -1,0 +1,9 @@
+{% macro product_image_url(image) -%}
+    {%- set image_path = (image or '') | replace('\\', '/') -%}
+    {%- set image_path = image_path | replace('/static/products/', '') | replace('static/products/', '') -%}
+    {%- set image_path = image_path.lstrip('/') -%}
+    {%- if image_path.startswith('products/') -%}
+        {%- set image_path = image_path[9:] -%}
+    {%- endif -%}
+    {{- url_for('static', filename='products/' ~ image_path) -}}
+{%- endmacro %}

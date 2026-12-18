@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% from "_macros.html" import product_image_url %}
 
 {% block title %}big four online shoping{% endblock %}
 
 {% block content %}
 
   <div class="product-container">
-    <img src="{{ url_for('static', filename='products/' ~ product.image) }}" alt="{{ product.title }}" class="product-image">
+    <img src="{{ product_image_url(product.image) }}" alt="{{ product.title }}" class="product-image">
 
     <div class="product-info">
       <h1>{{ product.title }}</h1>
