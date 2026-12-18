@@ -7,3 +7,10 @@
     {%- endif -%}
     {{- url_for('static', filename='products/' ~ image_path) -}}
 {%- endmacro %}
+
+{% macro product_card_details(product) -%}
+    <h3>{{ product.title }}</h3>
+    {% if product.description %}
+        <p class="product-description">{{ product.description }}</p>
+    {% endif %}
+{%- endmacro %}

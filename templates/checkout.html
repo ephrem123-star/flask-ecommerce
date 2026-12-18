@@ -49,8 +49,8 @@
             {% for item in cart %}
                 <div class="summary-item">
 
-                    <p>{{ item.product_name}} (x{{ item.quantity }})</p>
-                    <p>birr {{ item.total_price }}</p>
+                    <p>{{ item.title }} (x{{ item.quantity }})</p>
+                    <p>birr {{ "%.2f"|format(item.subtotal) }}</p>
                 </div>
             {% endfor %}
         {% else %}
@@ -59,7 +59,7 @@
 
         <hr>
 
-        <h3 class="summary-total">Total: birr{{ grand_total }}</h3>
+        <h3 class="summary-total">Total: birr{{ "%.2f"|format(grand_total) }}</h3>
     </div>
 
 </div>

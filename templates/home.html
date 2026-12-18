@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import product_image_url %}
+{% from "_macros.html" import product_card_details, product_image_url %}
 
 {% block title %}NexaCart – Online Shopping Platform{% endblock %}
 
@@ -20,7 +20,7 @@
     {% for p in products %}
     <div class="product-card">
         <img src="{{ product_image_url(p.image) }}" alt="{{ p.title }}">
-        <h3>{{ p.title }}</h3>
+        {{ product_card_details(p) }}
         <p class="price">birr {{ p.price }}</p>
         <a class="button" href="/product/{{ p.id }}">View Product</a>
     </div>

@@ -3,6 +3,7 @@
 # ============================================================
 
 import os
+from decimal import Decimal
 from dotenv import load_dotenv
 
 # Load environment variables BEFORE importing config.py
@@ -22,6 +23,7 @@ from flask import (
     jsonify,
     render_template
 )
+import mysql.connector
 
 from config import get_db_connection
 
@@ -109,6 +111,7 @@ def register():
 
         session['user_id'] = user['id']
         session['user_name'] = user['name']
+        session['is_admin'] = False
 
         return redirect(url_for('home'))
 
@@ -130,12 +133,10 @@ def login():
         user = get_user_by_email(email)
 
         if user and verify_password(user['password'], password):
-
+            session.clear()
             session['user_id'] = user['id']
             session['user_name'] = user['name']
-            session['is_admin'] = user['is_admin']
-
-            print("Logged in. is_admin =", user['is_admin'])
+            session['is_admin'] = user.get('is_admin') in (True, 1, '1')
 
             return redirect(url_for('home'))
 
@@ -386,32 +387,8 @@ def checkout():
     if 'user_id' not in session:
         return redirect(url_for('login'))
 
-    user_id = session['user_id']
-
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-
-    try:
-        cursor.execute("""
-            SELECT
-                c.quantity,
-                p.title AS product_name,
-                p.price,
-                (c.quantity * p.price) AS total_price
-            FROM cart c
-            JOIN products p ON c.product_id = p.id
-            WHERE c.user_id = %s
-        """, (user_id,))
-
-        cart_data = cursor.fetchall()
-
-    finally:
-        cursor.close()
-        conn.close()
-
-    grand_total = sum(
-        item['total_price'] for item in cart_data
-    )
+    cart_data = get_cart_items(session['user_id'])
+    grand_total = round(sum(item['subtotal'] for item in cart_data), 2)
 
     return render_template(
         "checkout.html",
@@ -438,15 +415,14 @@ def place_order():
     address = request.form.get('address', '').strip()
     payment = request.form.get('payment', '').strip()
 
-    if not all([full_name, email, phone, address, payment]):
+    if not all([full_name, email, phone, address]) or payment not in {'COD', 'CARD'}:
         return "Please complete all checkout fields.", 400
 
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
-
+    conn = None
+    cursor = None
     try:
-
-        # Get cart items
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
         cursor.execute("""
             SELECT
                 c.product_id,
@@ -462,18 +438,26 @@ def place_order():
         if not cart_items:
             return "Cart is empty!", 400
 
-        # Create order
+        if any(item['price'] is None for item in cart_items):
+            return "A product in your cart does not have a price.", 400
+
+        total_amount = sum(
+            (Decimal(item['price']) * item['quantity'] for item in cart_items),
+            Decimal('0.00')
+        )
+
         cursor.execute("""
             INSERT INTO orders
-            (user_id, full_name, email, phone, address, payment_method)
-            VALUES (%s, %s, %s, %s, %s, %s)
+            (user_id, full_name, email, phone, address, payment_method, total_amount)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
         """, (
             user_id,
             full_name,
             email,
             phone,
             address,
-            payment
+            payment,
+            total_amount
         ))
 
         order_id = cursor.lastrowid
@@ -500,14 +484,20 @@ def place_order():
 
         conn.commit()
 
-    except Exception:
-        conn.rollback()
-        app.logger.exception("Error placing order")
-        raise
+    except mysql.connector.Error:
+        app.logger.exception("Database error placing order")
+        if conn is not None:
+            try:
+                conn.rollback()
+            except mysql.connector.Error:
+                app.logger.exception("Database rollback failed after order error")
+        return "We couldn't place your order. Please try again.", 500
 
     finally:
-        cursor.close()
-        conn.close()
+        if cursor is not None:
+            cursor.close()
+        if conn is not None:
+            conn.close()
 
     return render_template(
         'order_success.html',
@@ -566,6 +556,11 @@ def admin_products():
         'admin_products.html',
         products=products
     )
+
+
+@app.route('/admin')
+def admin_dashboard():
+    return redirect(url_for('admin_products'))
 
 
 # ============================================================

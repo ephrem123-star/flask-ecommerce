@@ -24,7 +24,7 @@
             <a href="/">Home</a>
             <a href="/cart">Cart</a>
             {% if session.get('is_admin') %}
-           <a href="/admin/products">Admin Panel</a>
+           <a href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
            {% endif %}
             <a href="/login">Login</a>
             <a href="/register">Register</a>

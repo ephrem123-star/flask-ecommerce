@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import product_image_url %}
+{% from "_macros.html" import product_card_details, product_image_url %}
 
 {% block title %}products-big four online shoping{% endblock %}
 
@@ -11,7 +11,7 @@
         {% for p in products %}
         <div class="product-card">
             <img src="{{ product_image_url(p.image) }}" alt="{{ p.title }}">
-            <h3>{{ p.title }}</h3>
+            {{ product_card_details(p) }}
             <p>birr {{ p.price }}</p>
             <a href="{{ url_for('product_page', product_id=p.id) }}" class="btn-primary">
                 View Details
