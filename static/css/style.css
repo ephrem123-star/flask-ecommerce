@@ -771,3 +771,68 @@ button.add-cart:disabled,
         height: 140px;
     }
 }
+
+/* ORDER SUCCESS PAGE */
+.order-success-container {
+    max-width: 760px;
+    margin: 55px auto;
+    padding: 20px;
+}
+
+.order-success-card {
+    background: #fff;
+    text-align: center;
+    padding: 45px 30px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.09);
+}
+
+.success-icon {
+    font-size: 64px;
+    color: #16a34a;
+    margin-bottom: 20px;
+}
+
+.order-success-card h1 {
+    color: #222;
+    font-size: 30px;
+    margin-bottom: 15px;
+}
+
+.success-message, .success-note {
+    color: #666;
+    line-height: 1.7;
+    margin: 12px 0;
+}
+
+.order-number {
+    display: inline-block;
+    margin: 20px 0;
+    padding: 12px 18px;
+    background: #eff6ff;
+    border-radius: 8px;
+    color: #1d4ed8;
+}
+
+.success-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.success-actions a {
+    display: inline-block;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    .order-success-card {
+        padding: 30px 18px;
+    }
+
+    .order-success-card h1 {
+        font-size: 24px;
+    }
+}

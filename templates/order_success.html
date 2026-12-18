@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Order Successful - Big Four Online Shopping{% endblock %}
+
+{% block content %}
+
+<div class="order-success-container">
+
+    <div class="order-success-card">
+
+        <div class="success-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+
+        <h1>Order Placed Successfully!</h1>
+
+        <p class="success-message">
+            Thank you for shopping with Big Four Online Shopping.
+            Your order has been received successfully.
+        </p>
+
+        <div class="order-number">
+            Order Number: <strong>#{{ order_id }}</strong>
+        </div>
+
+        <p class="success-note">
+            We appreciate your trust in our store.
+        </p>
+
+        <div class="success-actions">
+            <a href="/" class="btn-primary">
+                <i class="fas fa-home"></i> Continue Shopping
+            </a>
+
+            <a href="/products" class="button">
+                <i class="fas fa-shopping-bag"></i> Browse Products
+            </a>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -7,3 +7,5 @@ __pycache__
 
 # Environment variables
 .env
+
+nexacart_backup.sql
