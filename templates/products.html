@@ -9,7 +9,7 @@
     <div class="products-grid">
         {% for p in products %}
         <div class="product-card">
-            <img src="{{ p.image }}" alt="{{ p.title }}">
+            <img src="{{ url_for('static', filename='products/' ~ p.image) }}" alt="{{ p.title }}">
             <h3>{{ p.title }}</h3>
             <p>birr {{ p.price }}</p>
             <a href="{{ url_for('product_page', product_id=p.id) }}" class="btn-primary">
