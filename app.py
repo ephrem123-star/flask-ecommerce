@@ -180,10 +180,13 @@ def register():
 
         user = get_user_by_email(email)
 
+        session.clear()
         session['user_id'] = user['id']
         session['user_name'] = user['name']
+        session['email'] = user['email']
         session['is_admin'] = False
 
+        flash("Welcome to NexaCart!", "success")
         return redirect(url_for('home'))
 
     return render_template('register.html')
@@ -207,6 +210,7 @@ def login():
             session.clear()
             session['user_id'] = user['id']
             session['user_name'] = user['name']
+            session['email'] = user['email']
             session['is_admin'] = user.get('is_admin') in (True, 1, '1')
 
             return redirect(url_for('home'))

@@ -23,12 +23,15 @@
         <nav class="header-links">
             <a href="/">Home</a>
             <a href="/cart">Cart</a>
-            {% if session.get('is_admin') %}
-           <a href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
-           {% endif %}
-            <a href="/login">Login</a>
-            <a href="/register">Register</a>
-            <a href="/logout">logout</a>
+            {% if session.get('user_id') %}
+                {% if session.get('is_admin') %}
+                    <a href="{{ url_for('admin_dashboard') }}">Admin Panel</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('register') }}">Register</a>
+            {% endif %}
 
         </nav>
     </div>
@@ -59,7 +62,9 @@
             <ul>
                 <li><a href="/">Home</a></li>
                 <li><a href="/cart">Cart</a></li>
-                <li><a href="/login">Login</a></li>
+                {% if not session.get('user_id') %}
+                    <li><a href="{{ url_for('login') }}">Login</a></li>
+                {% endif %}
             </ul>
         </div>
 
