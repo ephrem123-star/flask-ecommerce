@@ -10,11 +10,11 @@
     <div class="admin-box">
         <h2>Add New Product</h2>
 
-        <form method="POST" class="admin-form">
+        <form method="POST" enctype="multipart/form-data" class="admin-form">
             <input name="title" placeholder="Product Title" required>
             <input name="price" type="number" placeholder="Price" step="0.01" required>
             <input name="description" placeholder="Description">
-            <input name="image" placeholder="Image URL">
+            <input type="file" name="image_file" accept=".png,.jpg,.jpeg,.webp" required>
             <button type="submit" class="btn-primary">Add Product</button>
         </form>
     </div>

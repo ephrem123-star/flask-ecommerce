@@ -23,7 +23,7 @@ async function loadCart() {
 
   let html = '<table class="cart-table"><thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th>Action</th></tr></thead><tbody>';
   items.forEach(it => {
-    const img = it.image ? it.image : '/static/images/sample-shirt.jpg';
+    const img = productImageUrl(it.image);
     html += `<tr data-pid="${it.product_id}">
         <td style="display:flex; gap:12px; align-items:center;">
           <img src="${escapeHtml(img)}" alt="${escapeHtml(it.title)}">
@@ -92,6 +92,19 @@ async function loadCart() {
     // placeholder: go to checkout page (we'll implement next)
     window.location = '/checkout';
   });
+}
+
+function productImageUrl(image) {
+  if (!image) return '/static/products/eco.png';
+
+  const imagePath = String(image).trim().replace(/\\/g, '/');
+  if (/^https?:\/\//i.test(imagePath)) return imagePath;
+
+  const filename = imagePath
+    .replace(/^\/?static\/products\//i, '')
+    .replace(/^\/?products\//i, '')
+    .replace(/^\/+/, '');
+  return `/static/products/${filename}`;
 }
 
 // safe html escape

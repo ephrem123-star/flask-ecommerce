@@ -3,6 +3,7 @@
 # ============================================================
 
 import os
+import uuid
 from decimal import Decimal
 from dotenv import load_dotenv
 
@@ -25,6 +26,10 @@ from flask import (
     flash
 )
 import mysql.connector
+import cloudinary
+from cloudinary import uploader as cloudinary_uploader
+from cloudinary.exceptions import Error as CloudinaryError
+from werkzeug.utils import secure_filename
 
 from config import get_db_connection
 
@@ -59,6 +64,71 @@ if not SECRET_KEY:
     )
 
 app.secret_key = SECRET_KEY
+
+ALLOWED_PRODUCT_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
+
+
+def store_product_image(image_file):
+    if image_file is None or not image_file.filename:
+        raise ValueError("Select an image file to upload.")
+
+    safe_filename = secure_filename(image_file.filename)
+    if '.' not in safe_filename:
+        raise ValueError("Use a PNG, JPG, JPEG, or WEBP image.")
+
+    extension = safe_filename.rsplit('.', 1)[1].lower()
+    if extension not in ALLOWED_PRODUCT_IMAGE_EXTENSIONS:
+        raise ValueError("Use a PNG, JPG, JPEG, or WEBP image.")
+
+    cloudinary_url = os.getenv('CLOUDINARY_URL')
+    cloud_name = os.getenv('CLOUDINARY_CLOUD_NAME')
+    api_key = os.getenv('CLOUDINARY_API_KEY') or os.getenv('API_KEY')
+    api_secret = os.getenv('CLOUDINARY_API_SECRET') or os.getenv('API_SECRET')
+    cloudinary_values = (cloud_name, api_key, api_secret)
+
+    if cloudinary_url or any(cloudinary_values):
+        if not cloudinary_url and not all(cloudinary_values):
+            raise ValueError("Cloudinary is configured incompletely.")
+
+        if not cloudinary_url:
+            cloudinary.config(
+                cloud_name=cloud_name,
+                api_key=api_key,
+                api_secret=api_secret,
+                secure=True
+            )
+        else:
+            cloudinary.config(secure=True)
+
+        image_file.stream.seek(0)
+        result = cloudinary_uploader.upload(
+            image_file.stream,
+            folder='nexacart/products',
+            resource_type='image'
+        )
+        image_url = result.get('secure_url')
+        public_id = result.get('public_id')
+        if not image_url or not public_id:
+            raise CloudinaryError("Cloudinary did not return an image URL and public ID.")
+        return image_url, ('cloudinary', public_id)
+
+    filename = f"{uuid.uuid4().hex}_{safe_filename}"
+    product_images_path = os.path.join(app.static_folder, 'products')
+    os.makedirs(product_images_path, exist_ok=True)
+    image_path = os.path.join(product_images_path, filename)
+    image_file.save(image_path)
+    return filename, ('local', image_path)
+
+
+def remove_stored_product_image(storage):
+    storage_type, image_reference = storage
+    try:
+        if storage_type == 'cloudinary':
+            cloudinary_uploader.destroy(image_reference, resource_type='image')
+        else:
+            os.remove(image_reference)
+    except (CloudinaryError, OSError):
+        app.logger.exception("Could not remove uploaded product image %s", image_reference)
 
 
 # ============================================================
@@ -516,39 +586,63 @@ def admin_products():
     if 'user_id' not in session or not session.get('is_admin'):
         return redirect(url_for('login'))
 
-    conn = get_db_connection()
-    cursor = conn.cursor(dictionary=True)
+    if request.method == 'POST':
+        title = request.form.get('title', '').strip()
+        price = request.form.get('price', '').strip()
+        description = request.form.get('description', '').strip()
 
-    try:
+        if not title or not price:
+            flash("Enter a product title and price.", "error")
+            return redirect(url_for('admin_products'))
 
-        # Add new product
-        if request.method == 'POST':
+        try:
+            image, image_storage = store_product_image(request.files.get('image_file'))
+        except ValueError as error:
+            flash(str(error), "error")
+            return redirect(url_for('admin_products'))
+        except CloudinaryError:
+            app.logger.exception("Could not upload product image to Cloudinary")
+            flash("The product image could not be uploaded. Please try again.", "error")
+            return redirect(url_for('admin_products'))
+        except OSError:
+            app.logger.exception("Could not save product image locally")
+            flash("The product image could not be saved. Please try again.", "error")
+            return redirect(url_for('admin_products'))
 
-            title = request.form['title']
-            price = request.form['price']
-            description = request.form['description']
-            image = request.form['image']
-
+        conn = None
+        cursor = None
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor()
             cursor.execute("""
                 INSERT INTO products
                 (title, price, description, image)
                 VALUES (%s, %s, %s, %s)
-            """, (
-                title,
-                price,
-                description,
-                image
-            ))
-
+            """, (title, price, description, image))
             conn.commit()
+        except mysql.connector.Error:
+            if conn is not None:
+                conn.rollback()
+            remove_stored_product_image(image_storage)
+            app.logger.exception("Could not add product")
+            flash("The product could not be added. Please try again.", "error")
+        else:
+            flash("Product added successfully.", "success")
+        finally:
+            if cursor is not None:
+                cursor.close()
+            if conn is not None:
+                conn.close()
 
-        # Fetch products
+        return redirect(url_for('admin_products'))
+
+    conn = get_db_connection()
+    cursor = conn.cursor(dictionary=True)
+    try:
         cursor.execute(
             "SELECT * FROM products ORDER BY id DESC"
         )
-
         products = cursor.fetchall()
-
     finally:
         cursor.close()
         conn.close()
