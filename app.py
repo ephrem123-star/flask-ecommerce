@@ -21,7 +21,8 @@ from flask import (
     session,
     url_for,
     jsonify,
-    render_template
+    render_template,
+    flash
 )
 import mysql.connector
 
@@ -577,21 +578,49 @@ def delete_product(product_id):
         return redirect(url_for('login'))
 
     if request.method == 'POST':
-
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
+        conn = None
+        cursor = None
         try:
+            conn = get_db_connection()
+            cursor = conn.cursor()
+            cursor.execute(
+                "DELETE FROM cart WHERE product_id = %s",
+                (product_id,)
+            )
             cursor.execute(
                 "DELETE FROM products WHERE id = %s",
                 (product_id,)
             )
 
-            conn.commit()
+            if cursor.rowcount == 0:
+                conn.rollback()
+                flash("Product not found.", "warning")
+            else:
+                conn.commit()
+                flash("Product deleted successfully.", "success")
+
+        except mysql.connector.IntegrityError:
+            if conn is not None:
+                conn.rollback()
+            app.logger.exception(
+                "Cannot delete product %s because it is referenced by an order",
+                product_id
+            )
+            flash(
+                "This product cannot be deleted because it is part of an existing order.",
+                "error"
+            )
+        except mysql.connector.Error:
+            if conn is not None:
+                conn.rollback()
+            app.logger.exception("Database error deleting product %s", product_id)
+            flash("Could not delete the product. Please try again.", "error")
 
         finally:
-            cursor.close()
-            conn.close()
+            if cursor is not None:
+                cursor.close()
+            if conn is not None:
+                conn.close()
 
         return redirect(url_for('admin_products'))
 
